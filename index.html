@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>5x7 Two Photo JPG Maker</title>
+  <style>
+    :root {
+      --bg: #f6f6f6;
+      --card: #ffffff;
+      --ink: #222;
+      --muted: #666;
+      --line: #ddd;
+      --accent: #111;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 44px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+
+    .desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input, select, button, .download-link {
+      width: 100%;
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      padding: 12px;
+      background: white;
+      min-height: 46px;
+    }
+
+    button {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #f0f0f0;
+      color: #222;
+      border: 1px solid var(--line);
+    }
+
+    .download-link {
+      display: none;
+      text-align: center;
+      text-decoration: none;
+      background: #0b57d0;
+      color: white;
+      font-weight: 800;
+      border: none;
+      margin-top: 10px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 700px) {
+      .buttons {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .canvas-wrap {
+      text-align: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 760px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f7f7f7;
+      color: #444;
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .strong {
+      font-weight: 800;
+      color: #111;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>5×7 Two Photo JPG Maker</h1>
+    <p class="desc">
+      사진 2장을 넣고 5×7 한 장의 JPG로 저장합니다.
+      <span class="strong">가장자리 3mm</span>,
+      <span class="strong">사진 사이 3mm</span> 간격입니다.
+      미리보기의 드래그 표시와 테두리는 <span class="strong">최종 JPG에 들어가지 않습니다.</span>
+    </p>
+
+    <section class="panel">
+      <div class="grid">
+        <div>
+          <label for="photo1">사진 1</label>
+          <input id="photo1" type="file" accept="image/*" />
+        </div>
+
+        <div>
+          <label for="photo2">사진 2</label>
+          <input id="photo2" type="file" accept="image/*" />
+        </div>
+
+        <div>
+          <label for="orientation">출력 방향</label>
+          <select id="orientation">
+            <option value="portrait">세로형 5×7</option>
+            <option value="landscape">가로형 7×5</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="layout">사진 배치</label>
+          <select id="layout">
+            <option value="auto">자동</option>
+            <option value="vertical">위아래 배치</option>
+            <option value="horizontal">좌우 배치</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="dpi">출력 해상도</label>
+          <select id="dpi">
+            <option value="300">300 DPI, 인화용</option>
+            <option value="200">200 DPI, 안정형</option>
+            <option value="150">150 DPI, 가벼운 파일</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="quality">JPG 품질</label>
+          <select id="quality">
+            <option value="0.95">높음</option>
+            <option value="0.9">보통</option>
+            <option value="0.85">낮음</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button id="previewBtn">미리보기 만들기</button>
+        <button id="resetBtn" class="secondary">위치 초기화</button>
+        <button id="downloadBtn">최종 JPG 만들기</button>
+      </div>
+
+      <a id="realDownloadLink" class="download-link" download="two-photos-5x7.jpg">생성된 JPG 다운로드</a>
+
+      <div id="status" class="status">사진 2장을 선택한 뒤 “미리보기 만들기”를 누르세요.</div>
+
+      <p class="note">
+        Mac에서 자동 다운로드 창이 뜨지 않으면, “최종 JPG 만들기”를 누른 뒤 새로 나타나는 파란색 “생성된 JPG 다운로드” 버튼을 직접 누르세요.
+        iPhone에서는 공유 시트가 열리면 “이미지 저장” 또는 “파일에 저장”을 선택하세요.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="canvas-wrap">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // IMPORTANT: margin and gap are fixed to 3mm here.
+    const MM_PER_INCH = 25.4;
+    const OUTER_MARGIN_MM = 3;
+    const GAP_MM = 3;
+
+    const $ = (id) => document.getElementById(id);
+    const canvas = $("previewCanvas");
+
+    let latestDownloadUrl = null;
+
+    const state = {
+      images: [null, null],
+      boxes: [],
+      dragging: {
+        active: false,
+        index: -1,
+        startX: 0,
+        startY: 0,
+        startOffsetX: 0,
+        startOffsetY: 0
+      },
+      activeIndex: -1,
+      objectUrls: []
+    };
+
+    function setStatus(message) {
+      $("status").textContent = message;
+    }
+
+    function hideDownloadLink() {
+      const link = $("realDownloadLink");
+      link.style.display = "none";
+      link.removeAttribute("href");
+      if (latestDownloadUrl) {
+        URL.revokeObjectURL(latestDownloadUrl);
+        latestDownloadUrl = null;
+      }
+    }
+
+    function showDownloadLink(blob, filename) {
+      hideDownloadLink();
+      latestDownloadUrl = URL.createObjectURL(blob);
+      const link = $("realDownloadLink");
+      link.href = latestDownloadUrl;
+      link.download = filename;
+      link.textContent = "생성된 JPG 다운로드: " + filename;
+      link.style.display = "block";
+    }
+
+    function mmToPx(mm, dpi) {
+      return (mm / MM_PER_INCH) * dpi;
+    }
+
+    function getOutputSize() {
+      const dpi = Number($("dpi").value);
+      const orientation = $("orientation").value;
+      const widthInches = orientation === "portrait" ? 5 : 7;
+      const heightInches = orientation === "portrait" ? 7 : 5;
+      return {
+        width: Math.round(widthInches * dpi),
+        height: Math.round(heightInches * dpi)
+      };
+    }
+
+    function getLayoutMode() {
+      const selected = $("layout").value;
+      if (selected !== "auto") return selected;
+      return $("orientation").value === "portrait" ? "vertical" : "horizontal";
+    }
+
+    function getBoxes(width, height, dpi) {
+      const layoutMode = getLayoutMode();
+      const margin = Math.round(mmToPx(OUTER_MARGIN_MM, dpi));
+      const gap = Math.round(mmToPx(GAP_MM, dpi));
+      const usableW = width - margin * 2;
+      const usableH = height - margin * 2;
+
+      if (layoutMode === "horizontal") {
+        const boxW = Math.floor((usableW - gap) / 2);
+        return [
+          { x: margin, y: margin, w: boxW, h: usableH },
+          { x: margin + boxW + gap, y: margin, w: usableW - boxW - gap, h: usableH }
+        ];
+      }
+
+      const boxH = Math.floor((usableH - gap) / 2);
+      return [
+        { x: margin, y: margin, w: usableW, h: boxH },
+        { x: margin, y: margin + boxH + gap, w: usableW, h: usableH - boxH - gap }
+      ];
+    }
+
+    function createImageState(img, box) {
+      const scale = Math.max(box.w / img.width, box.h / img.height);
+      return {
+        img,
+        scale,
+        minScale: scale,
+        offsetX: 0,
+        offsetY: 0
+      };
+    }
+
+    function clampOffsets(item, box) {
+      const drawW = item.img.width * item.scale;
+      const drawH = item.img.height * item.scale;
+      const maxX = Math.max(0, (drawW - box.w) / 2);
+      const maxY = Math.max(0, (drawH - box.h) / 2);
+      item.offsetX = Math.max(-maxX, Math.min(maxX, item.offsetX));
+      item.offsetY = Math.max(-maxY, Math.min(maxY, item.offsetY));
+    }
+
+    function drawImageInBox(targetCtx, item, box) {
+      clampOffsets(item, box);
+      const drawW = item.img.width * item.scale;
+      const drawH = item.img.height * item.scale;
+      const centerX = box.x + box.w / 2;
+      const centerY = box.y + box.h / 2;
+      const dx = centerX - drawW / 2 + item.offsetX;
+      const dy = centerY - drawH / 2 + item.offsetY;
+
+      targetCtx.save();
+      targetCtx.beginPath();
+      targetCtx.rect(box.x, box.y, box.w, box.h);
+      targetCtx.clip();
+      targetCtx.drawImage(item.img, dx, dy, drawW, drawH);
+      targetCtx.restore();
+    }
+
+    function drawGuides(targetCtx, box, isActive, index) {
+      targetCtx.save();
+      targetCtx.lineWidth = isActive ? 5 : 3;
+      targetCtx.strokeStyle = isActive ? "rgba(0,0,0,0.85)" : "rgba(0,0,0,0.35)";
+      targetCtx.strokeRect(box.x, box.y, box.w, box.h);
+
+      const label = `사진 ${index + 1} 드래그 조절`;
+      targetCtx.font = "bold 26px -apple-system, BlinkMacSystemFont, sans-serif";
+      const padX = 14;
+      const textW = targetCtx.measureText(label).width;
+      const badgeW = textW + padX * 2;
+      const badgeH = 42;
+
+      targetCtx.fillStyle = "rgba(0,0,0,0.62)";
+      targetCtx.fillRect(box.x + 10, box.y + 10, badgeW, badgeH);
+      targetCtx.fillStyle = "white";
+      targetCtx.fillText(label, box.x + 10 + padX, box.y + 10 + 29);
+      targetCtx.restore();
+    }
+
+    function renderToCanvas(targetCanvas, showGuides) {
+      const dpi = Number($("dpi").value);
+      const { width, height } = getOutputSize();
+      targetCanvas.width = width;
+      targetCanvas.height = height;
+
+      const targetCtx = targetCanvas.getContext("2d");
+      targetCtx.fillStyle = "white";
+      targetCtx.fillRect(0, 0, width, height);
+
+      const boxes = getBoxes(width, height, dpi);
+      state.boxes = boxes;
+
+      for (let i = 0; i < 2; i++) {
+        const box = boxes[i];
+        const item = state.images[i];
+
+        if (item) {
+          drawImageInBox(targetCtx, item, box);
+        } else {
+          targetCtx.save();
+          targetCtx.fillStyle = "#f2f2f2";
+          targetCtx.fillRect(box.x, box.y, box.w, box.h);
+          targetCtx.strokeStyle = "#ccc";
+          targetCtx.lineWidth = 2;
+          targetCtx.strokeRect(box.x, box.y, box.w, box.h);
+          targetCtx.fillStyle = "#888";
+          targetCtx.font = "bold 28px -apple-system, BlinkMacSystemFont, sans-serif";
+          targetCtx.fillText(`사진 ${i + 1}`, box.x + 24, box.y + 52);
+          targetCtx.restore();
+        }
+
+        if (showGuides) {
+          drawGuides(targetCtx, box, state.activeIndex === i, i);
+        }
+      }
+    }
+
+    function renderPreview() {
+      renderToCanvas(canvas, true);
+    }
+
+    function createFinalCanvas() {
+      const exportCanvas = document.createElement("canvas");
+      renderToCanvas(exportCanvas, false);
+      return exportCanvas;
+    }
+
+    function cleanupOldObjectUrls() {
+      state.objectUrls.forEach((url) => URL.revokeObjectURL(url));
+      state.objectUrls = [];
+    }
+
+    function loadFileAsImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          reject(new Error("사진 파일을 선택해 주세요."));
+          return;
+        }
+
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        state.objectUrls.push(url);
+
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("이미지를 불러오지 못했습니다. HEIC 사진이면 JPG로 변환해서 다시 시도해 주세요."));
+        img.src = url;
+      });
+    }
+
+    async function buildPreviewFromFiles() {
+      const file1 = $("photo1").files && $("photo1").files[0];
+      const file2 = $("photo2").files && $("photo2").files[0];
+
+      if (!file1 || !file2) {
+        throw new Error("사진 2장을 모두 업로드해 주세요.");
+      }
+
+      hideDownloadLink();
+      setStatus("사진을 불러오는 중입니다...");
+      cleanupOldObjectUrls();
+
+      const [img1, img2] = await Promise.all([
+        loadFileAsImage(file1),
+        loadFileAsImage(file2)
+      ]);
+
+      const dpi = Number($("dpi").value);
+      const { width, height } = getOutputSize();
+      const boxes = getBoxes(width, height, dpi);
+
+      state.images[0] = createImageState(img1, boxes[0]);
+      state.images[1] = createImageState(img2, boxes[1]);
+      state.activeIndex = -1;
+
+      renderPreview();
+      setStatus("미리보기가 만들어졌습니다. 사진을 드래그해서 위치를 조절하세요. 여백과 사진 간격은 3mm입니다.");
+    }
+
+    function resetImageStatesToCurrentLayout() {
+      hideDownloadLink();
+      const dpi = Number($("dpi").value);
+      const { width, height } = getOutputSize();
+      const boxes = getBoxes(width, height, dpi);
+      state.boxes = boxes;
+
+      for (let i = 0; i < 2; i++) {
+        if (state.images[i] && state.images[i].img) {
+          const oldImg = state.images[i].img;
+          state.images[i] = createImageState(oldImg, boxes[i]);
+        }
+      }
+
+      renderPreview();
+      setStatus("레이아웃에 맞춰 위치를 초기화했습니다. 여백과 사진 간격은 3mm입니다.");
+    }
+
+    function getCanvasPoint(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY
+      };
+    }
+
+    function findBoxIndexAtPoint(x, y) {
+      for (let i = 0; i < state.boxes.length; i++) {
+        const b = state.boxes[i];
+        if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return i;
+      }
+      return -1;
+    }
+
+    canvas.addEventListener("pointerdown", (evt) => {
+      if (!state.images[0] && !state.images[1]) return;
+      const p = getCanvasPoint(evt);
+      const index = findBoxIndexAtPoint(p.x, p.y);
+      state.activeIndex = index;
+      renderPreview();
+      if (index === -1 || !state.images[index]) return;
+
+      hideDownloadLink();
+      state.dragging.active = true;
+      state.dragging.index = index;
+      state.dragging.startX = p.x;
+      state.dragging.startY = p.y;
+      state.dragging.startOffsetX = state.images[index].offsetX;
+      state.dragging.startOffsetY = state.images[index].offsetY;
+
+      if (canvas.setPointerCapture) canvas.setPointerCapture(evt.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (evt) => {
+      if (!state.dragging.active) return;
+      const p = getCanvasPoint(evt);
+      const idx = state.dragging.index;
+      const item = state.images[idx];
+      const box = state.boxes[idx];
+      item.offsetX = state.dragging.startOffsetX + (p.x - state.dragging.startX);
+      item.offsetY = state.dragging.startOffsetY + (p.y - state.dragging.startY);
+      clampOffsets(item, box);
+      renderPreview();
+    });
+
+    function endDrag() {
+      state.dragging.active = false;
+      state.dragging.index = -1;
+    }
+
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+
+    async function canvasToJpegBlob(targetCanvas, quality) {
+      return new Promise((resolve, reject) => {
+        if (targetCanvas.toBlob) {
+          targetCanvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("JPG 생성에 실패했습니다."));
+          }, "image/jpeg", quality);
+          return;
+        }
+
+        try {
+          const dataUrl = targetCanvas.toDataURL("image/jpeg", quality);
+          const byteString = atob(dataUrl.split(",")[1]);
+          const mimeString = dataUrl.split(",")[0].split(":")[1].split(";")[0];
+          const ab = new ArrayBuffer(byteString.length);
+          const ia = new Uint8Array(ab);
+          for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+          resolve(new Blob([ab], { type: mimeString }));
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }
+
+    async function exportJpg() {
+      if (!state.images[0] || !state.images[1]) {
+        await buildPreviewFromFiles();
+      }
+
+      setStatus("최종 JPG를 만드는 중입니다...");
+      const exportCanvas = createFinalCanvas();
+      const quality = Number($("quality").value);
+      const blob = await canvasToJpegBlob(exportCanvas, quality);
+      const orientation = $("orientation").value;
+      const filename = orientation === "portrait"
+        ? "two-photos-5x7-portrait.jpg"
+        : "two-photos-7x5-landscape.jpg";
+
+      showDownloadLink(blob, filename);
+
+      const file = new File([blob], filename, { type: "image/jpeg" });
+
+      // iPhone/iPad: share sheet when available.
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: filename });
+          setStatus("공유 메뉴가 열렸습니다. 또는 파란색 다운로드 버튼을 눌러 저장할 수 있습니다. 최종 JPG에는 드래그 표시가 없습니다.");
+          return;
+        } catch (shareError) {
+          // If the user cancels share, keep the visible download link.
+        }
+      }
+
+      setStatus("JPG가 만들어졌습니다. 아래 파란색 “생성된 JPG 다운로드” 버튼을 직접 누르세요. 최종 JPG에는 드래그 표시가 없습니다. 여백과 간격은 3mm입니다.");
+    }
+
+    $("previewBtn").addEventListener("click", async () => {
+      try {
+        await buildPreviewFromFiles();
+      } catch (err) {
+        setStatus("오류: " + err.message);
+        alert(err.message);
+      }
+    });
+
+    $("resetBtn").addEventListener("click", () => {
+      if (!state.images[0] && !state.images[1]) {
+        setStatus("먼저 사진 2장을 선택하고 미리보기를 만들어 주세요.");
+        return;
+      }
+      resetImageStatesToCurrentLayout();
+    });
+
+    $("downloadBtn").addEventListener("click", async () => {
+      try {
+        await exportJpg();
+      } catch (err) {
+        setStatus("오류: " + err.message);
+        alert(err.message);
+      }
+    });
+
+    $("orientation").addEventListener("change", () => {
+      hideDownloadLink();
+      if (state.images[0] || state.images[1]) resetImageStatesToCurrentLayout();
+      else renderPreview();
+    });
+
+    $("layout").addEventListener("change", () => {
+      hideDownloadLink();
+      if (state.images[0] || state.images[1]) resetImageStatesToCurrentLayout();
+      else renderPreview();
+    });
+
+    $("dpi").addEventListener("change", () => {
+      hideDownloadLink();
+      if (state.images[0] || state.images[1]) resetImageStatesToCurrentLayout();
+      else renderPreview();
+    });
+
+    $("quality").addEventListener("change", hideDownloadLink);
+
+    $("photo1").addEventListener("change", () => {
+      hideDownloadLink();
+      setStatus("사진 1이 선택되었습니다. 사진 2도 선택한 뒤 미리보기를 누르세요.");
+    });
+
+    $("photo2").addEventListener("change", () => {
+      hideDownloadLink();
+      setStatus("사진 2가 선택되었습니다. 미리보기 만들기를 누르세요.");
+    });
+
+    (function init() {
+      renderPreview();
+    })();
+  </script>
+</body>
+</html>
